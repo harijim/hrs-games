@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs><radialGradient id="bg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#062a3a"/></radialGradient>
+<radialGradient id="sea" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#9be7ff"/><stop offset=".55" stop-color="#2f9fcf"/><stop offset="1" stop-color="#155e8c"/></radialGradient>
+<radialGradient id="at" cx="50%" cy="50%" r="50%"><stop offset=".78" stop-color="#8ee8ff" stop-opacity=".0"/><stop offset=".9" stop-color="#8ee8ff" stop-opacity=".55"/><stop offset="1" stop-color="#8ee8ff" stop-opacity="0"/></radialGradient>
+<filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+<g transform="translate(256 256) scale(0.86) translate(-256 -256)">
+<circle cx="256" cy="256" r="214" fill="url(#at)"/>
+<circle cx="256" cy="256" r="178" fill="url(#sea)"/>
+<g fill="#4ade80" stroke="#dcfce7" stroke-width="5">
+<path d="M150 170c18-34 70-40 92-14 18 22-2 52-34 56-36 5-72-10-58-42z"/>
+<path d="M300 140c30-16 72 4 76 34 4 26-28 40-56 34-30-6-44-50-20-68z"/>
+<path d="M330 290c26-14 62 6 58 34-4 30-46 44-72 30-22-12-10-52 14-64z"/>
+<path d="M150 300c22-20 66-12 74 16 8 26-24 48-56 42-30-6-40-40-18-58z"/></g>
+<g fill="none" stroke-linecap="round"><path d="M200 185Q260 150 335 170M345 205Q370 255 350 300M320 330Q260 370 195 330M180 300Q150 250 185 205" stroke="#fde68a" stroke-width="18" opacity=".7" filter="url(#gl)"/>
+<path d="M200 185Q260 150 335 170M345 205Q370 255 350 300M320 330Q260 370 195 330M180 300Q150 250 185 205" stroke="#fff7cc" stroke-width="7"/></g>
+<circle cx="256" cy="256" r="34" fill="#fff" opacity=".95"/><path d="M256 236c-12 10-14 28 0 40 14-12 12-30 0-40zM244 268q12 6 24 0" fill="none" stroke="#16a34a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="200" cy="160" rx="70" ry="34" fill="#fff" opacity=".18" transform="rotate(-25 200 160)"/></g></svg>

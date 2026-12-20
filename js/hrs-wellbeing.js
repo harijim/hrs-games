@@ -5,7 +5,7 @@
    © 2026 Harpreet Raj Singh. */
 (function () {
 'use strict';
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const K = { cfg: 'hrs_wb_settings_v1', days: 'hrs_wb_days_v1', acts: 'hrs_wb_actions_v1', sess: 'hrs_wb_session_v1' };
 const DEFAULTS = {
   limitChild: 20, limitStd: 30,              // minutes per day (0 = no limit)
@@ -26,7 +26,8 @@ const S = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} },
 };
-const cfg = () => { const raw = S.get(K.cfg, {}), c = Object.assign({}, DEFAULTS, raw);
+// v1.2: a game may pass its own defaults (init({ defaults })); anything a parent saved still wins
+const cfg = () => { const raw = S.get(K.cfg, {}), c = Object.assign({}, DEFAULTS, (st.opts && st.opts.defaults) || {}, raw);
   if (raw.breakMin != null && raw.breakChild == null) c.breakChild = c.breakStd = raw.breakMin;   // v1.0 settings
   return c; };
 // choices offered in the panels (a stored value outside the list is added so nothing is lost)
@@ -473,7 +474,7 @@ function parentButton(label) { const b = document.createElement('button'); b.typ
 function status() { return { minutesToday: minutesToday(), minutesLeft: minutesLeft(), limit: limitMin(), quiet: quietState(), rhythm: rhythm(), actionsThisWeek: actionsThisWeek(), sessionMin: Math.round(st.sessionSec / 60), profile: st.profile }; }
 
 const API = { VERSION, init, start, setProfile, canPlay, status, rhythm, rhythmText, minutesToday, minutesLeft,
-  doneForToday, showFollowUp, pendingFollowUps, planActions, actionsThisWeek, openParentPanel, parentButton, openMySettings, limitsButton, addStrings, langChanged, isRtl,
+  doneForToday, showFollowUp, pendingFollowUps, planActions, actionsThisWeek, askPin, openParentPanel, parentButton, openMySettings, limitsButton, addStrings, langChanged, isRtl,
   settings: cfg, t, lang, close, LANGS, RTL, breakMinutes, isOpen, forgetAll, STR,
   _debug: { addMinutes(m) { addSeconds(m * 60); st.sessionSec += m * 60; check(); }, setNow(d) { nowOverride = d ? new Date(d) : null; }, shift(ms) { offset += ms; }, check, showBreak, showLimit, showQuiet, state: st } };
 window.HRSWellbeing = API;
