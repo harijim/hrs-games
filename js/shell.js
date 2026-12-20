@@ -20,7 +20,10 @@ const LOTW_MODES = { done: mode('🌏', 'lotw.done') };
 const lotwDone = () => { const st = HRS.store.get('lotw.v1'), n = st && st.completed ? Object.keys(st.completed).filter(k => /^s[1-5]$/.test(k)).length : 0; return n ? [['done', { score: n }]] : []; };
 // v3 save, or an unfinished v2 game that v3 will adopt on open (until imported or declined)
 const viksitSave = () => live(HRS.store.get('hrs_save_viksit_v3')) || (s => s && s.t > (HRS.store.get('hrs_viksit_v2_imported') || 0) ? s : null)(live(HRS.store.get('hrs_save_viksit_v2')));
-const SDG_BEST = { kids: 'hrs_best_sdg_v2_kids', college: 'hrs_best_sdg_v2', adults: 'hrs_best_sdg_v2_adults' };
+// SDGs by 2030 v3 (featured since 1.10.0): best per mode, score = % of targets on track (0-100)
+const SDG_BEST = { kids: 'hrs_best_sdg_v3_kids', college: 'hrs_best_sdg_v3_college', adults: 'hrs_best_sdg_v3_adults' };
+// v3 launcher mirror hrs_save_sdg_v3 = { v:3, t, phase:'play', S:{ mode, scenario, season, seasons, year, half, over, onTrack } }; Kids plays whole years (half 0)
+const sdg3Label = s => { const S = s.S, m = SDG_MODES[S.mode] || SDG_MODES.college; return m.e + ' ' + m.name + ' \u00b7 ' + S.year + (S.half ? ' H' + S.half : '') + ' \u00b7 ' + t('sdg.season', { n: Math.min(S.season + 1, S.seasons), T: S.seasons }); };
 // card text is looked up at render time, so a language switch re-renders in place
 const txt = p => ({ get title() { return t(p + '.title'); }, get sub() { return t(p + '.sub'); }, get badge() { return t(p + '.badge'); }, get desc() { return t(p + '.desc'); }, get time() { return t(p + '.time'); }, get turns() { return t(p + '.turns'); }, get age() { return t(p + '.age'); }, get learn() { return [1, 2, 3, 4].map(i => t(p + '.l' + i)); }, get empty() { return t(p + '.empty'); } });
 // ===== js/shell.js: BRICS Bridges — Classic (0.3.0) =====
@@ -42,10 +45,10 @@ const GAMES = [
     bestOf: () => Object.entries(VB_BEST).map(([m, k]) => [m, HRS.store.get(k)]).filter(x => x[1]), modes: VB_MODES, max: 100,
     editions: [{ path: 'games/viksit-2047-v2/index.html', save: 'hrs_save_viksit_v2', get label() { return t('vb.ed.v2'); } }, { path: 'games/viksit-2047-classic/index.html', save: 'hrs_save_viksit_v1', get label() { return t('vb.ed.c'); } }] }, Object.getOwnPropertyDescriptors(txt('vb'))),
   Object.defineProperties({ id: 'sdg', cls: 'g2', icon: '🌍', path: 'games/sdg-2030/index.html', thumb: 'assets/thumbs/sdg-2030.jpg',
-    save: 'hrs_save_sdg_v2', best: 'hrs_best_sdg_v2',
-    saveLabel: s => sdgLabel(s.S),
-    bestOf: () => Object.entries(SDG_BEST).map(([m, k]) => [m, HRS.store.get(k)]).filter(x => x[1]), modes: SDG_MODES, max: 17,
-    editions: [{ path: 'games/sdg-2030-classic/index.html', save: 'hrs_save_sdg_v1', get label() { return t('sdg.ed.c'); } }] }, Object.getOwnPropertyDescriptors(txt('sdg'))),
+    save: 'hrs_save_sdg_v3', best: 'hrs_best_sdg_v3_college',
+    saveLabel: s => s && s.v === 3 ? sdg3Label(s) : sdgLabel(s.S),
+    bestOf: () => Object.entries(SDG_BEST).map(([m, k]) => [m, HRS.store.get(k)]).filter(x => x[1]), modes: SDG_MODES, max: 100,
+    editions: [{ path: 'games/sdg-2030-v2/index.html', save: 'hrs_save_sdg_v2', saveLabel: s => sdgLabel(s.S), get label() { return t('sdg.ed.v2'); } }, { path: 'games/sdg-2030-classic/index.html', save: 'hrs_save_sdg_v1', get label() { return t('sdg.ed.c'); } }] }, Object.getOwnPropertyDescriptors(txt('sdg'))),
   Object.defineProperties({ id: 'health', cls: 'g3', icon: '🌿', path: 'games/optimise-your-health/index.html', thumb: 'assets/thumbs/optimise-your-health.jpg',
     save: 'hrs_save_health_v1',
     saveLabel: s => { const m = OYH_MODES[s.S.mode] || OYH_MODES.school, T = s.S.T || m.T; return `${m.e} ${m.name} · ${t('oyh.save', { n: Math.min(s.S.week + 1, T), T })}`; },
@@ -218,8 +221,8 @@ $('#s-motion').onchange = e => HRS.setSetting('reduceMotion', e.target.value ===
 $('#s-text').onchange = e => HRS.setSetting('textSize', e.target.value);
 $('#t-sound').onclick = () => { if (!HRS.settings().sound) { $('#dataMsg').textContent = ''; HRS.setSetting('sound', true); $('#s-sound').checked = true; } HRS.sfx('milestone'); };
 $('#t-vib').onclick = () => HRS.buzz('success');
-const DATA_KEY = /^(hrs_(save|best|tut)_|hrs_viksit_v2_imported$|hrs_seen_best$|sdg2030_best_v1$|sdg2030v2_(best|seen)|lotw\.v1$|brics_bridges_classic_v1$|brics_bridges_v1$|brics_bridges_v2$|brics_bridges_v2_settings$|brics-lang$)/; // lotw.v1: Let's Optimise the World's own record (days played, finished scenarios, chosen actions, its settings)
-const TUT_KEY = /^(hrs_tut_|sdg2030v2_seen)/;
+const DATA_KEY = /^(hrs_(save|best|tut)_|hrs_viksit_v2_imported$|hrs_seen_best$|sdg2030_best_v1$|sdg2030v2_(best|seen)|sdg2030v3_(save|best|seen|achievements|insights|passxp|scenarios|prefs|classroom|owned)|lotw\.v1$|brics_bridges_classic_v1$|brics_bridges_v1$|brics_bridges_v2$|brics_bridges_v2_settings$|brics-lang$)/; // lotw.v1: Let's Optimise the World's own record (days played, finished scenarios, chosen actions, its settings)
+const TUT_KEY = /^(hrs_tut_|sdg2030v2_seen|sdg2030v3_seen)/;
 const keys = re => { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (re.test(k)) out.push(k); } } catch (e) {} return out; };
 $('#resetTut').onclick = () => { keys(TUT_KEY).forEach(HRS.store.del); $('#dataMsg').textContent = t('msg.tut'); };
 $('#wipe').onclick = () => confirmDlg(t('dlg.delT'), t('dlg.delP'), t('dlg.delOk'), () => {
